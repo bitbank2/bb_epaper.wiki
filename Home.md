@@ -79,27 +79,27 @@ The BBEPAPER class exposes the methods described below. One challenge to documen
 ```
 
 The class is a C++ wrapper of C code which does all of the actual work. The BBEPDISP structure is kept private, but is passed as a pointer to the 'worker' functions. This makes it easy to lift out the C code if you want to use it in a pure C project. Here are details of each method:<br>
+Instantiating the class requires passing it a valid e-paper panel type. See bb_epaper.h for a list of supported panels.
 <br>
-**open()**<br>
-There are three versions of the open method - two for images in memory (RAM or FLASH) and another for images coming from a file. Both return 1 for success, 0 for failure. The success or failure depends not just on the file successfully opening, but also on the JPEG image file being parsed a little to gather the size and other header info. Once this function returns successfully, you can use `getWidth()` and `getHeight()`.<br>
+**initIO()**<br>
+There are two versions of the initIO() method - one for Arduino and the other for Linux/RPI. The library needs 4 GPIO lines (CS, D/C, RESET and BUSY), along with an SPI instance in order to control the e-paper panels.<br>
 <br>
-**close()**<br>
-You can call this any time to close the file handle associated with your image. For files coming from memory, this has no effect.<br>
+**writePlane(int iPlane)**<br>
+This method writes your copy of the image plane(s) to the e-paper display memory. With e-paper, sending the pixels to the display doesn't imply that they will be displayed. A call to refresh() is needed to show them. This method can send either one of the two planes, duplicate one, or send both. See the PLANE options for how.<br>
 <br>
-**decode(x, y, options)**<br>
-This method decodes the current image and returns 1 if it succeeds. The x,y offset allows you to specify where on the target display the image is drawn (upper left corner). The following options can be used (can be combined):<br>
-JPEG_SCALE_HALF - decode the image at 1/2 size<br>
-JPEG_SCALE_QUARTER - decode the image at 1/4 size<br>
-JPEG_SCALE_EIGHTH - decode the image at 1/8 size<br>
-JPEG_EXIF_THUMBNAIL - decode the thumbnail, not the main image<br>
+**startWrite(int iPlane)**<br>
+This method tells the e-paper controller to expect pixel data in the near future and when it arrives, to write it to the given plane. This method only accepts PLANE_0 and PLANE_1 as parameters. This method is for expert users who want more control of how data is formatted and sent to the display.<br>
 <br>
-**decodeDither(uint8_t *pDither, int iOptions)**<br>
-This method decodes the current image and returns 1 if it succeeds. The output type must be set to one of the 3 dithered options. Since this requires more memory than is available in the default JPEGIMAGE structure, you must provide your own RAM pointer which must hold at least width x 16 bytes. For example, if your image is 640x480 and you're decoding it at half-size, you must provide a buffer that is 320x16 = 5120 bytes.<br>
+**writeData(uint8_t *pData, int iLen)**<br>
+This method writes raw pixel data to the memory of the e-paper panel. The startWrite() method tells the controller which plane is being written. This method is for expert users who want more control of how data is formatted and sent to the display.<br>
 <br>
-**getWidth()**<br>
-Returns the image width in pixels. This can be called any time after a successful open().<br>
+**writeCmd(uint8_t cmd)**<br>
+This method writes a single byte command to the e-paper panel. This method is for expert users who want more control of how data is formatted and sent to the display.<br>
 <br>
-**getWidth()**<br>
+**width()**<br>
+Returns the image width in pixels. This can be called at any time.<br>
+<br>
+**height()**<br>
 Returns the height in pixels.<br>
 <br>
 **hasThumb()**<br>
