@@ -97,4 +97,7 @@ This method writes raw pixel data to the memory of the e-paper panel. The startW
 This method writes a single byte command to the e-paper panel. This method is for expert users who want more control of how data is formatted and sent to the display.<br>
 <br>
 
+## Internal Memory Format<br>
+The RAM framebuffer (on the MCU side) consists of one or two planes of 1-bit per pixel image memory. Two planes will be allocated when working with 3 and 4 color e-paper displays. The memory is laid out in the same way as the e-paper framebuffer: each row of pixels is horizontal with the MSB on the left. In other words, pixel 0,0 is bit 7 of byte 0, while pixel 1,0 is bit 6 of byte 0.<br>
+
 To be continued...
