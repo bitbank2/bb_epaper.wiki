@@ -109,17 +109,20 @@ As a display type, e-paper is unique. It presents some serious challenges (slow 
 <br>
 How do we accomplish this with the bb-epaper library?<br>
 Here is a minimal "hello world" program which does all of the above:<br>
-``` BBEPAPER bbep(EPD42_400x300); // instantiate the class with the panel type
+
+```
+ BBEPAPER bbep(EPD42_400x300); // instantiate the class with the panel type
  bbep.initIO(PIN_DC, PIN_RST, PIN_BUSY, PIN_CS, MOSI, SCK, 4000000); // tell the library how the panel is connected
  // The bb_epaper library functions automatically wake up the panel if it was in a sleeping state
  bbep.fillScreen(BBEP_WHITE); // fill the display memory with white (no local copy of graphics)
  bbep.setFont(FONT_16x16); // use the internal 16x16 font
  bbep.setTextColor(BBEP_BLACK);
  bbep.setCursor(0,0); // start at the top left of the display (native orientation)
- bbep.println("Hello World"); // use the println() method to draw the text and update the cursor to the next line
+ bbep.println("Hello World"); // use the println() method to draw the text directly into the e-paper's framebuffer memory
  bbep.refresh(REFRESH_FULL, true); // do a full refresh and wait for BUSY to go idle
  bbep.sleep(DEEP_SLEEP); // put the panel into deep sleep mode (framebuffer RAM is retained)
 ```
+
 ## Internal Memory Format<br>
 The RAM framebuffer (on the MCU side) consists of one or two planes of 1-bit per pixel image memory. Two planes will be allocated when working with 3 and 4 color e-paper displays. The memory is laid out in the same way as the e-paper framebuffer: each row of pixels is horizontal with the MSB on the left. In other words, pixel 0,0 is bit 7 of byte 0, while pixel 1,0 is bit 6 of byte 0.<br>
 
