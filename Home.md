@@ -97,6 +97,18 @@ This method writes raw pixel data to the memory of the e-paper panel. The startW
 This method writes a single byte command to the e-paper panel. This method is for expert users who want more control of how data is formatted and sent to the display.<br>
 <br>
 
+## How to...work with e-paper<br>
+As a display type, e-paper is unique. It presents some serious challenges (slow updates), and some amazing benefits (high contrast, wide viewing angles and no energy needed to retain the image). Because of it's uniqueness, the software which drives it also needs to be unique. Here are the basic steps needed to work with e-paper:<br>
+- Wake up the e-paper controller from deep sleep (toggle RESET signal)<br>
+- Send a sequence of commands to initialize the controller (specific to the panel it's controlling)<br>
+- Transmit the pixels to the internal framebuffer of the controller (from your local copy or directly generated)<br>
+- Tell the controller the type of update to do (optionally send a lookup table)<br>
+- Tell the controller to initiate the update<br>
+- Wait for the controller to finish the update (monitor the BUSY signal)<br>
+- Tell the e-paper controller to sleep<br>
+<br>
+How do we accomplish this with bb-epaper?<br>
+
 ## Internal Memory Format<br>
 The RAM framebuffer (on the MCU side) consists of one or two planes of 1-bit per pixel image memory. Two planes will be allocated when working with 3 and 4 color e-paper displays. The memory is laid out in the same way as the e-paper framebuffer: each row of pixels is horizontal with the MSB on the left. In other words, pixel 0,0 is bit 7 of byte 0, while pixel 1,0 is bit 6 of byte 0.<br>
 
