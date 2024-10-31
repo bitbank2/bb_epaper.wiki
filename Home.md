@@ -85,7 +85,7 @@ Instantiating the class requires passing it a valid e-paper panel type. See bb_e
 There are two versions of the initIO() method - one for Arduino and the other for Linux/RPI. The library needs 4 GPIO lines (CS, D/C, RESET and BUSY), along with an SPI instance in order to control the e-paper panels.<br>
 <br>
 **writePlane(int iPlane)**<br>
-This method writes your copy of the image plane(s) to the e-paper display memory. With e-paper, sending the pixels to the display doesn't imply that they will be displayed. A call to refresh() is needed to show them. This method can send either one of the two planes, duplicate one, or send both. See the PLANE options for how.<br>
+This method writes your copy of the image plane(s) to the e-paper display memory (from your local framebuffer). With e-paper, sending the pixels to the display doesn't imply that they will be displayed. A call to refresh() is needed to show them. This method can send either one of the two planes, duplicate one, or send both. See the PLANE options for how. When working without a local framebuffer, this method will do nothing.<br>
 <br>
 **startWrite(int iPlane)**<br>
 This method tells the e-paper controller to expect pixel data in the near future and when it arrives, to write it to the given plane. This method only accepts PLANE_0 and PLANE_1 as parameters. This method is for expert users who want more control of how data is formatted and sent to the display.<br>
@@ -96,6 +96,13 @@ This method writes raw pixel data to the memory of the e-paper panel. The startW
 **writeCmd(uint8_t cmd)**<br>
 This method writes a single byte command to the e-paper panel. This method is for expert users who want more control of how data is formatted and sent to the display.<br>
 <br>
+**refresh(int iMode, bool bWait = true)**<br>
+This method causes the epaper display to refresh with the data in its memory. The mode can be one of three values: REFRESH_FULL, REFRESH_FAST and REFRESH_PARTIAL. Full refresh is where there is a series of white/black flashes of the whole display and can last several seconds. Fast refresh is a feature of some panels which reduces the number of cycles of flashing. Finally, partial refresh is faster and just updates the pixels which changed (only available on B/W panels). It is advisable to do a full refresh after a number of partial refreshes so that the colored particles don't accumulate a charge and become stuck. The final parameter allows you to optionally wait for the operation to complete (tests the BUSY signal line).<br>
+<br>
+    void setBuffer(uint8_t *pBuffer);
+    int allocBuffer(void);
+    void * getBuffer(void);
+    void freeBuffer(void);
 
 ## How to...work with e-paper<br>
 As a display type, e-paper is unique. It presents some serious challenges (slow updates), and some amazing benefits (high contrast, wide viewing angles and no energy needed to retain the image). Because of it's uniqueness, the software which drives it also needs to be unique. Here are the basic steps needed to work with e-paper:<br>
