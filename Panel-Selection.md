@@ -1,0 +1,1 @@
+Please take care to choose the correct panel type to correctly match your display.
