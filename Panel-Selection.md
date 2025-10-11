@@ -37,3 +37,5 @@ These are 1-bit panels which have 4 update modes: full (2-3 seconds of flickerin
 - EP579_792x272 SSD1680
 
 ## Black / White / Red
+
+## Black / White / Yellow / Red
