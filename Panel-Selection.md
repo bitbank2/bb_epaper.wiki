@@ -1,6 +1,8 @@
 ### Please take care to choose the correct panel type to correctly match your display. For products with built-in displays like the Elecrow CrowPanels, the predefined configurations have the correct panel type already chosen. In the list below, the product IDs are mostly those from Good-Display and a few are from DKE.
 
 ## Black / White
+These are 1-bit panels which have 4 update modes: full (2-3 seconds of flickering), fast (1.5s, single flash), partial (< 1s, no flash) and 4-gray (2-3 seconds of flickering)<br>
+ 
 - EP42_400x300 WFT0420CZ15 UC81xx
 - EP42B_400x300 GDEY042T81 SSD16xx
 - EP213_122x250 (Waveshare 2.13", SSD16xx
@@ -27,4 +29,11 @@
 - EP426_800x480_4GRAY 4-gray mode of above
 - EP41_640x400 ED040TC1 UC81xx
 - EP7_960x640 ED070EC1 SSD16xx
-- 
+- EP29Z_128x296 Elecrow 2.9" SSD1680
+- EP29Z_128x296_4GRAY Elecrow 2.9" SSD1680
+- EP213Z_122x250 Elecrow 2.13" SSD1680
+- EP213Z_122x250_4GRAY Elecrow 2.13" SSD1680
+- EP154Z_152x152 Elecrow 1.54" SSD1680
+- EP579_792x272 SSD1680
+
+## Black / White / Red
