@@ -31,8 +31,8 @@ These are 1-bit panels which have 4 update modes: full (2-3 seconds of flickerin
 - EP7_960x640 ED070EC1 SSD16xx
 - EP29Z_128x296 Elecrow 2.9" SSD1680
 - EP29Z_128x296_4GRAY Elecrow 2.9" SSD1680
-- EP213Z_122x250 Elecrow 2.13" SSD1680
-- EP213Z_122x250_4GRAY Elecrow 2.13" SSD1680
+- EP213Z_122x250 Elecrow 2.13" SSD1680 and Waveshare V4
+- EP213Z_122x250_4GRAY Elecrow 2.13" SSD1680 and Waveshare V4
 - EP154Z_152x152 Elecrow 1.54" SSD1680
 - EP579_792x272 SSD1680
 
