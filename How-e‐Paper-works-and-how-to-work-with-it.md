@@ -1,0 +1,30 @@
+## How e-Paper Works
+First, to clarify the terminology - e-Paper is the agreed upon term to describe various types of electrophoretic displays (displays composed of arrays of pixels that are colored particles suspended in clear oil which are manipulated with electric fields). The company famous for commercializing this technology is Eink. They have trademarked the name for their company and the EPDs they sell. Other companies sell similar products, but must use the term e-Paper instead of Eink.<br>
+
+As a display type, e-Paper is unique. It presents some serious challenges (slow updates), and some amazing benefits (high contrast, wide viewing angles and no energy needed to retain the image). Because of it's unique properties, the software which drives it also needs to be unique. Here are the basic steps needed to work with e-paper:
+
+Wake up the e-paper controller from deep sleep (toggle RESET signal)
+Send a sequence of commands to initialize the controller (specific to the panel it's controlling)
+Transmit the pixels to the internal framebuffer of the controller (from your local copy or directly generated)
+Tell the controller the type of update to do (optionally send a lookup table)
+Tell the controller to initiate the update
+Wait for the controller to finish the update (monitor the BUSY signal)
+Tell the e-paper controller to sleep
+
+How do we accomplish this with the bb-epaper library?
+Here is a minimal "hello world" program which does all of the above:
+ BBEPAPER bbep(EPD42_400x300); // instantiate the class with the panel type
+ bbep.initIO(PIN_DC, PIN_RST, PIN_BUSY, PIN_CS, MOSI, SCK, 4000000); // tell the library how the panel is connected
+ // The bb_epaper library functions automatically wake up the panel if it was in a sleeping state
+ bbep.fillScreen(BBEP_WHITE); // fill the display memory with white (no local copy of graphics)
+ bbep.setFont(FONT_16x16); // use the internal 16x16 font
+ bbep.setTextColor(BBEP_BLACK);
+ bbep.setCursor(0,0); // start at the top left of the display (native orientation)
+ bbep.println("Hello World"); // use the println() method to draw the text directly into the e-paper's framebuffer memory
+ bbep.refresh(REFRESH_FULL, true); // do a full refresh and wait for BUSY to go idle
+ bbep.sleep(DEEP_SLEEP); // put the panel into deep sleep mode (framebuffer RAM is retained)
+Internal Memory Format
+The RAM framebuffer (on the MCU side) consists of one or two planes of 1-bit per pixel image memory. Two planes will be allocated when working with both B/W and 3/4 color e-paper displays. The reason B/W displays need 2 memory buffers is to support partial updates. The memory is laid out in the same way as the e-paper's internal framebuffer: each row of pixels has horizontal bytes with the MSB on the left. In other words, pixel 0,0 is bit 7 of byte 0, while pixel 1,0 is bit 6 of byte 0. The upper left corner of the native orientation of the display is 0,0. E-paper displays such as the 2.9" 128x296 are native portrait orientation (tall). You can normally tell where row 0 of the display is based on the chip position (usually covered with a white rubber protector).
+
+Full vs. Fast vs. Partial Updates
+E-paper displays have a lot of complex physics happening under the covers. Each pixel of a Black/White display is composed of a collection of tiny black and white pigment granules floating in tiny oil beads. The granules have a positive or negative charge and are moved by placing them in an electric field. A large positive and negative voltage (15 to 36V) is applied to a conductor near each pixel to push the granules that have the same charge, or pull the granules that have the opposite charge. The process of changing the pixel color takes time and multiple passes. The mobility of the granules in the oil is also changed depending on the temperature and if they are in motion or at rest. Each pulse of the electric field pushes the granules on their path, but doesn't push them fully. They must be given multiple pushes to get to their extreme positions of maximum white or black. The 'full refresh' mode uses multiple passes of sending all of the pixels to their extreme white and black positions to increase their mobility in the oil, then the final step sets them to the color that you've chosen. The 'fast' version of this is available as a built-in feature on some displays. It's just an alternate LUT (look up table) of timings to control the charges which reduces the number of full color swings. Finally, the 'partial' refresh is where the 'old' pixels are compared to the 'new' pixels and electric charges are only applied to the pixels which changed color. They are given a shorter push in the direction of the new color without the full black/white flash. This results in updates that are much faster and less visually jarring. The down side is that pixel colors are not able to be changed to fully black or fully white and you will see visible 'ghosting' (faint remnants of old pixel colors). It is recommended to do full updates after 10 or so partial updates to get the colors back to full contrast and avoid the possibility of leaving residual charges on the granules (need more info about this). The normal way to use the partial update feature is the have a 1-bit memory plane representing the old pixels and a 1-bit memory plane representing the new pixels. On the SSD16xx (Solomon) e-paper controllers, you just need to provide the new pixels and it does the rest. The UC8xxx (UltraChip) controllers seem to need you to explicitly write the old and new pixels to the two memory planes each time you do a partial update. For the partial update example in this library, I explicitly write the old and new pixels before each update to ensure that it works correctly on every supported display. The average times for these different types of refreshes on black and white e-paper displays is usually on the order of 2.5 seconds for full refresh, 1.5 seconds for fast refresh and 400 milliseconds for partial refresh.
