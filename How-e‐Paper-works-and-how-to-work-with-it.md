@@ -1,15 +1,21 @@
 ## How e-Paper Works
 First, to clarify the terminology - e-Paper is the agreed upon term to describe various types of electrophoretic displays (displays composed of arrays of pixels that are colored particles suspended in clear oil which are manipulated with electric fields). The company famous for commercializing this technology is Eink. They have trademarked the name for their company and the EPDs they sell. Other companies sell similar products, but must use the term e-Paper instead of Eink.<br>
 
-As a display type, e-Paper is unique. It presents some serious challenges (slow updates), and some amazing benefits (high contrast, wide viewing angles and no energy needed to retain the image). Because of it's unique properties, the software which drives it also needs to be unique. Here are the basic steps needed to work with e-paper:
+As a display type, e-Paper is unique. It presents some serious challenges (slow updates), and some amazing benefits (high contrast, wide viewing angles and no energy needed to retain the image). Because of it's unique properties, the software (your software) which drives it also needs to different from more common display software. There are two main types of interfaces to EPDs (electrophoretic displays): serial and parallel. The serial type have a built-in, low power microcontroller with its own memory. These are controlled by sending commands and data which trigger the internal MCU to redraw the display. The parallel panels (usually found in e-book readers) have a simpler state machine inside them and memory for a single row of the display. They require the external MPU to control all aspects of display updates.<br>
 
-Wake up the e-paper controller from deep sleep (toggle RESET signal)
-Send a sequence of commands to initialize the controller (specific to the panel it's controlling)
-Transmit the pixels to the internal framebuffer of the controller (from your local copy or directly generated)
-Tell the controller the type of update to do (optionally send a lookup table)
-Tell the controller to initiate the update
-Wait for the controller to finish the update (monitor the BUSY signal)
-Tell the e-paper controller to sleep
+###What's inside the glass?
+EPDs are composed of arrays of tiny cylinders of clear oil with small colored grains of charged particles (one color is positive, the other negative) suspended in them. The viewing side has a transparent electrode and the bottom has a semi-transparent electrode. These 2 electrodes are connected to a strong positive and negative voltage source (14 to 28 Volts) controlled by a pair of transistors. When a voltage is applied to either side, the pigment grains with the opposite polarity move towards that side and the grains with the same polarity move towards the other side. Changing the contents of the display requires 'pushing' the charged particles one way or the other to get the desired color. It takes a finite amount of time for the particles to move through the oil and they move slower in colder temperatures. You've probably seen e-Paper displays update with a pulsating or flashing between black and white. This is needed to ensure the starting state of each pixel and to make use of inertia to get the particles fully into position. Care must also be taken to not push the particles more towards one color versus the other or a static charge can accumulate and cause the display to misbehave. The industry term for this is "the balance of charge".<br>
+
+###Working with serial e-Paper controllers
+These are the steps needed to change the contents of a serial EPD:<br>
+
+- Wake up the e-paper controller from deep sleep (toggle RESET signal)<br>
+- Send a sequence of commands to initialize the controller (specific to the panel; settings like the display size and power values)<br>
+- Transmit the pixels to the internal framebuffer of the controller (from your local copy or directly generated)<br>
+- Tell the controller the type of update to do (optionally send a lookup table or use a built-in one)<br>
+- Tell the controller to run the update sequence<br>
+- Wait for the controller to finish the update (monitor the BUSY signal)<br>
+- Tell the e-paper controller to disable the power circuit and then sleep<br>
 
 How do we accomplish this with the bb-epaper library?
 Here is a minimal "hello world" program which does all of the above:
