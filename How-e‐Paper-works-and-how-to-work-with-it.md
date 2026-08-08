@@ -1,35 +1,37 @@
 ## How e-Paper Works
 First, to clarify the terminology - e-Paper is the agreed upon term to describe various types of electrophoretic displays (displays composed of arrays of pixels that are colored particles suspended in clear oil which are manipulated with electric fields). The company famous for commercializing this technology is Eink. They have trademarked the name for their company and the EPDs they sell. Other companies sell similar products, but must use the term e-Paper instead of Eink.<br>
 
-As a display type, e-Paper is unique. It presents some serious challenges (slow updates), and some amazing benefits (high contrast, wide viewing angles and no energy needed to retain the image). Because of it's unique properties, the software (your software) which drives it also needs to different from more common display software. There are two main types of interfaces to EPDs (electrophoretic displays): serial and parallel. The serial type have a built-in, low power microcontroller with its own memory. These are controlled by sending commands and data which trigger the internal MCU to redraw the display. The parallel panels (usually found in e-book readers) have a simpler state machine inside them and memory for a single row of the display. They require the external MPU to control all aspects of display updates.<br>
+As a display type, e-Paper is unique. It presents some serious challenges (slow updates), and some amazing benefits (high contrast, wide viewing angles and no energy needed to retain the image). Because of it's unique properties, the software (your software) which drives it also needs to be different from more common display software. There are two main types of interfaces to EPDs (electrophoretic displays): serial and parallel. The serial type have a built-in, low power microcontroller with its own memory. These are controlled by sending commands and data which trigger the internal MCU to redraw the display. The parallel panels (usually found in e-book readers) have a simpler state machine inside them and memory for a single row of the display. They require the external MPU to control all aspects of display updates.<br>
 
-###What's inside the glass?
-EPDs are composed of arrays of tiny cylinders of clear oil with small colored grains of charged particles (one color is positive, the other negative) suspended in them. The viewing side has a transparent electrode and the bottom has a semi-transparent electrode. These 2 electrodes are connected to a strong positive and negative voltage source (14 to 28 Volts) controlled by a pair of transistors. When a voltage is applied to either side, the pigment grains with the opposite polarity move towards that side and the grains with the same polarity move towards the other side. Changing the contents of the display requires 'pushing' the charged particles one way or the other to get the desired color. It takes a finite amount of time for the particles to move through the oil and they move slower in colder temperatures. You've probably seen e-Paper displays update with a pulsating or flashing between black and white. This is needed to ensure the starting state of each pixel and to make use of inertia to get the particles fully into position. Care must also be taken to not push the particles more towards one color versus the other or a static charge can accumulate and cause the display to misbehave. The industry term for this is "the balance of charge".<br>
+### What's inside the glass?
+EPDs are composed of arrays of tiny vertical cells of clear oil with small colored grains of charged particles (one color is positive, the other negative) suspended in them. The top of each cell (viewing side) has a transparent electrode and the bottom has a semi-transparent electrode. These 2 electrodes are connected to a strong positive and negative voltage source (14 to 28 Volts) controlled by a pair of transistors. When a voltage is applied to either side, the pigment grains with the opposite polarity move towards that side and the grains with the same polarity are repelled and move towards the other side. Changing the contents of the display requires 'pushing' the charged particles one way or the other to get the desired color. It takes a finite amount of time for the particles to move through the oil and they move slower in colder temperatures. You've probably seen e-Paper displays update with a pulsating or flashing between black and white. This is needed to ensure the known state of each pixel and to make use of inertia to get the particles fully into position. Care must also be taken to not push the particles more towards one color versus the other or a static charge can accumulate and cause the display to misbehave. The industry term for this is "the balance of charge". Pushing the pixels many times between fully black and white can clear this charge if needed. In other words, it's usually not a fatal situation for the display.<br>
 
-###Working with serial e-Paper controllers
-These are the steps needed to change the contents of a serial EPD:<br>
+### Working with serial e-Paper controllers
+These are the steps needed to change the contents of an EPD with a serial controller:<br>
 
-- Wake up the e-paper controller from deep sleep (toggle RESET signal)<br>
+- Wake up the e-paper controller from deep sleep (toggle the RESET signal)<br>
 - Send a sequence of commands to initialize the controller (specific to the panel; settings like the display size and power values)<br>
 - Transmit the pixels to the internal framebuffer of the controller (from your local copy or directly generated)<br>
 - Tell the controller the type of update to do (optionally send a lookup table or use a built-in one)<br>
 - Tell the controller to run the update sequence<br>
 - Wait for the controller to finish the update (monitor the BUSY signal)<br>
-- Tell the e-paper controller to disable the power circuit and then sleep<br>
+- Send the command to disable the power circuit and then the sleep command to save power.<br>
 
-How do we accomplish this with the bb-epaper library?
-Here is a minimal "hello world" program which does all of the above:
- BBEPAPER bbep(EPD42_400x300); // instantiate the class with the panel type
- bbep.initIO(PIN_DC, PIN_RST, PIN_BUSY, PIN_CS, MOSI, SCK, 4000000); // tell the library how the panel is connected
- // The bb_epaper library functions automatically wake up the panel if it was in a sleeping state
- bbep.fillScreen(BBEP_WHITE); // fill the display memory with white (no local copy of graphics)
- bbep.setFont(FONT_16x16); // use the internal 16x16 font
- bbep.setTextColor(BBEP_BLACK);
- bbep.setCursor(0,0); // start at the top left of the display (native orientation)
- bbep.println("Hello World"); // use the println() method to draw the text directly into the e-paper's framebuffer memory
- bbep.refresh(REFRESH_FULL, true); // do a full refresh and wait for BUSY to go idle
- bbep.sleep(DEEP_SLEEP); // put the panel into deep sleep mode (framebuffer RAM is retained)
-Internal Memory Format
+### How do we accomplish this with the bb_epaper library?
+Here is a minimal "hello world" program which does all of the above:<br>
+
+ BBEPAPER bbep(EPD42_400x300); // instantiate the class with the panel type<br>
+ bbep.initIO(PIN_DC, PIN_RST, PIN_BUSY, PIN_CS, MOSI, SCK, 4000000); // tell the library how the panel is connected<br>
+ // The bb_epaper library functions automatically wake up the panel if it was in a sleeping state<br>
+ bbep.fillScreen(BBEP_WHITE); // fill the display memory with white (no local copy of graphics)<br>
+ bbep.setFont(FONT_16x16); // use the internal 16x16 font<br>
+ bbep.setTextColor(BBEP_BLACK);<br>
+ bbep.setCursor(0,0); // start at the top left of the display (native orientation)<br>
+ bbep.println("Hello World"); // use the println() method to draw the text directly into the e-paper's framebuffer memory<br>
+ bbep.refresh(REFRESH_FULL, true); // do a full refresh and wait for BUSY to go idle<br>
+ bbep.sleep(DEEP_SLEEP); // put the panel into deep sleep mode (framebuffer RAM is retained)<br>
+<br>
+### Internal Memory Format
 The RAM framebuffer (on the MCU side) consists of one or two planes of 1-bit per pixel image memory. Two planes will be allocated when working with both B/W and 3/4 color e-paper displays. The reason B/W displays need 2 memory buffers is to support partial updates. The memory is laid out in the same way as the e-paper's internal framebuffer: each row of pixels has horizontal bytes with the MSB on the left. In other words, pixel 0,0 is bit 7 of byte 0, while pixel 1,0 is bit 6 of byte 0. The upper left corner of the native orientation of the display is 0,0. E-paper displays such as the 2.9" 128x296 are native portrait orientation (tall). You can normally tell where row 0 of the display is based on the chip position (usually covered with a white rubber protector).
 
 Full vs. Fast vs. Partial Updates
