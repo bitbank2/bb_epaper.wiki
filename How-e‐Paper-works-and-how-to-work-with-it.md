@@ -52,3 +52,10 @@ My FOSS work with ePaper (bb_epaper and FastEPD) is primarily aimed at making a 
 
 ## Working with parallel e-Paper displays
 Parallel EPDs have the same type of pixels as serial displays, but they connect to the MCU/MPU with a high speed parallel (8 or 16-bit) interface and have no controller built in. These are sold for applications where speed is more important than power usage. Pixels are changed by sending rows of control bytes (2 bits for each pixel). The time that each row is active determines how far the grains travel on their path towards black or white. A slow computer driving the data will have less control over updates since each pass of 'pushes' will have a much stronger effect. The industry uses the term 'waveform' to describe digital tables of push patterns to accomplish gray levels somewhere between black and white. I dislike using this term because there is no waveform, not digital nor analog. Instead, the pattern tables just have a list of black/white/skip (01, 10, 00) instructions to accomplish each gray shade.
+
+## Advanced Topics
+
+### Crafting a custom LUT
+
+### Optimizing for power
+
