@@ -55,7 +55,29 @@ My FOSS work with ePaper (bb_epaper and FastEPD) is primarily aimed at making a 
 
 ## Working with parallel e-Paper displays
 Parallel EPDs have the same type of pixels as serial displays, but they connect to the MCU/MPU with a high speed parallel (8 or 16-bit) interface and have no controller built in. These are sold for applications where speed is more important than power usage. Pixels are changed by sending rows of control bytes (2 bits for each pixel). The time that each row is active determines how far the grains travel on their path towards black or white. A slow computer driving the data will have less control over updates since each pass of 'pushes' will have a much stronger effect. The industry uses the term 'waveform' to describe digital tables of push patterns to accomplish gray levels somewhere between black and white. I dislike using this term because there is no waveform, not digital nor analog. Instead, the pattern tables just have a list of black/white/skip (01, 10, 00) instructions to accomplish each gray shade.
+These are the steps needed to change the contents of an EPD with a parallel controller:<br>
 
+- Turn on the power boost circuit (usually controlled by a TI TPS65185)<br>
+- Convert the new image into a series of 'push' data (2-bits per pixel b/w transistor activation codes)<br>
+- Send each row's data to the panel's row buffer and step through all rows by toggling the row counter circuit<br>
+- Repeat the frame update as many times as needed to completely push the pixels into their final positions<br>
+- Turn off the power boost circuit<br>
+
+### How is this accomplished with the FastEPD library?
+Here is a minimal "hello world" program which does all of the above:<br>
+
+```
+FASTEPD epd;
+void main() {
+ epd.initPanel(BB_PANEL_M5PAPERS3); // instantiate the class with the panel type<br>
+ epd.fillScreen(BBEP_WHITE); // fill the display memory with white (local copy of graphics)<br>
+ epd.setFont(FONT_16x16); // use the internal 16x16 font<br>
+ epd.setTextColor(BBEP_BLACK);<br>
+ epd.setCursor(0,0); // start at the top left of the display (native orientation)<br>
+ epd.println("Hello World");<br>
+ epd.fullrefresh(); // Do a full refresh (full wipe black/white before content is drawn)<br>
+}
+```
 ## Advanced Topics
 
 ### Crafting a custom LUT
