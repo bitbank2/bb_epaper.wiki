@@ -89,7 +89,9 @@ void main() {
 
 ### Optimizing for power
 A primary purpose of e-Paper is that the image is stable when power is removed. In other words, it was designed for low power applications. The UltraChip and Solomon SPI controllers are extremely power-optimized: some can consume an average of less than 2mA of current (@ 3.3 Volts) during updates and less than 10uA while asleep and retaining their framebuffer RAM contents. The downside to this excellent power usage is that they're relatively slow and operate in a limited way. Contrast this with parallel e-Paper displays which require more effort to control, but can update much faster and in a less limited way. This speed and control comes at a price - much higher power usage. The high speed 8/16-bit bus of parallel displays implies a high power usage at the MPU side and the external power controller (usually a TI TPS65185) uses a lot more power than the DC-DC boost circuit of SPI displays. The main strategy to save power with both types of displays is to limit the active/update time. For both display types, this means favoring differential (partial) updates over full updates and to turn off the e-Paper positive/negative power supply as soon as the update finishes.<br>
+
 ![alt](https://imgur.com/a/QgIluMs)
+
 The image above shows an update cycle controlled from the ESP32-C5's Ultra-Low Power coprocessor. The highlighted area shows when the CPU is actively sending data and the spikes are when the e-Paper is updating. The average current draw through that period is just 2.09mA.<br>
 
 **SPI RESET Gotcha**<br>
