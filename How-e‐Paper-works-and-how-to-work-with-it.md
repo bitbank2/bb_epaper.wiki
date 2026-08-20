@@ -95,7 +95,10 @@ void main() {
 A LUT contains 4 (or 5 if VCOM can be controlled) groups of numbers representing the 'push actions' to take for each possible bit plane combination. These are normally labeled BB (Black to Black), BW (Black to White), WB (White to Black) and WW (White to White). Those names match the 4 possible states of a pixel defined by it's old memory plane state (the first color) and it's new memory plane state (the second color). For example, the most significant bit of the first byte in plane 0, combined with the most significant bit of the first byte in plane 1 come together to select which of the 4 LUT groups will be applied to that pixel (00=BB, 01=BW, 10=WB, 11=WW). For differential updates, the BB and WW sections of the LUT will contain push instructions of 00 (do nothing) since the color of those pixels is already set to the desired state.<br>
 
 **A confusing collection of standards**<br>
-The sad fact about LUTs is that there is no standard. Each chip vendor created their own data format AND kept it secret for many years. Not only that, but the table format changed over different versions of the controllers. Where does this leave us? If you would like to create a custom LUT for your own project, you'll need to determine the specific chip and version in your panel to ensure you create the right table format. Once you've correctly identified the chip and version, the table itself is relatively simple. Each sub-table (e.g. B->W) consists of 'push instructions', 'frame counts' and 'repeat counts'. These together determine the update behavior. Here's an example row from an UltraChip partial update B->W table:<br>
+The sad fact about LUTs is that there is no standard. Each chip vendor created their own data format AND kept it secret for many years. Not only that, but the table format changed over different versions of the controllers. Where does this leave us? If you would like to create a custom LUT for your own project, you'll need to determine the specific chip and version in your panel to ensure you create the right table format. Once you've correctly identified the chip and version, the table itself is relatively simple. Each sub-table (e.g. B->W) consists of 'push instructions', 'frame counts' and 'repeat counts'. These together determine the update behavior.<br>
+
+**Picking apart a LUT**<br>
+Here's an example row from an UltraChip partial update B->W table:<br>
 ```
   A     B     C     D     E     F
 0x80, 0x1e, 0x01, 0x1e, 0x01, 0x01
@@ -106,14 +109,17 @@ The 6 bytes per row (7 rows per color change) have the following meaning:<br>
 - A: 4 pairs of transistor 'push' codes packed MSB to LSB (0x80 = 10 00 00 00 = push white, skip, skip, skip)<br>
 - B/C/D/E: The frame counts for the 4 pairs of push instructions, performed in order (B..E)<br>
 - F: The row repeat count; 1 = perform once, 0 = ignore the whole row<br>
-So, that row will push pixels with memory contents (01) towards white 30 frames (times), and then skip (push code 00) those same pixels another 32 times. The reason for the 'do nothing code' having non-zero frame counts is that each sub-table in the LUT must have the same total number of frames. Not every pixel with get the same push instructions, but the total number of frames of each sub-section must be the same. Let's look at that same B->W table from a full update LUT:<br>
+
+So, that row will push pixels with memory contents (01) towards white 30 frames (times), and then skip (push code 00) those same pixels another 32 times. The reason for the 'do nothing code' having non-zero frame counts is that each sub-table in the LUT must have the same total number of frames. Not every pixel with get the same push instructions, but the total number of frames of each sub-section must be the same.<br>
+
+Let's look at that same B->W table from a full update LUT:<br>
 ```
   A     B     C     D     E     F
 0x60, 0x1e, 0x1e, 0x00, 0x00, 0x02 (0x60 = 01 10 00 00 = push black, push white, skip, skip)
 0x00, 0x1e, 0x00, 0x00, 0x00, 0x01
 <...> (5 more unused rows)
 ```
-In the table above, the full update sets all pixels black then white twice (repeat count = 2), then has 30 frames of 'skip' since this sub-table is B->W and the pixels are all white after the first row completes, but other color change sub-tables (e.g. W->B) need another set of pushes to turn those white pixels black.<br>
+In the table above, the full update sets all pixels black then white twice (repeat count = 2), then has 30 frames of 'skip' since this sub-table is B->W and the pixels are all white after the first row completes, but other color change sub-tables (e.g. W->B) need another set of pushes to turn those white pixels black. If you've gotten this far and would like to try your luck creating a custom LUT, for the UltraChip panels, take a look at the UC8179 [datasheet](https://www.crystalfontz.com/controllers/uploaded/UC8179.pdf) starting at the bottom of page 8. The details are all there and UltraChip hasn't changed their LUT format in newer controllers. Solomon controllers have multiple versions of their LUTs and you'll need to find the correct datasheet for your panel.<br>
 
 ### Optimizing for power
 A primary purpose of e-Paper is that the image is stable when power is removed. In other words, it was designed for low power applications. The UltraChip and Solomon SPI controllers are extremely power-optimized: some can consume an average of less than 2mA of current (@ 3.3 Volts) during updates and less than 10uA while asleep and retaining their framebuffer RAM contents. The downside to this excellent power usage is that they're relatively slow and operate in a limited way. Contrast this with parallel e-Paper displays which require more effort to control, but can update much faster and in a less limited way. This speed and control comes at a price - much higher power usage. The high speed 8/16-bit bus of parallel displays implies a high power usage at the MPU side and the external power controller (usually a TI TPS65185) uses a lot more power than the DC-DC boost circuit of SPI displays. The main strategy to save power with both types of displays is to limit the active/update time. For both display types, this means favoring differential (partial) updates over full updates and to turn off the e-Paper positive/negative power supply as soon as the update finishes.<br>
